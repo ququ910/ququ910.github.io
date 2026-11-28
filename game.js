@@ -6,9 +6,10 @@ const dialog = document.querySelector("#dialog");
 const actions = document.querySelector("#actions");
 const total = stages.reduce((sum, stage) => sum + stage.tasks.length, 0);
 const symbols = ["♡", "✧", "✦"];
-let rounds;
+let deck;
+let tiles;
+let drawn;
 let activeTile;
-let nextFocus;
 
 function shuffle(tasks) {
   const shuffled = [...tasks];
@@ -16,28 +17,28 @@ function shuffle(tasks) {
     const other = Math.floor(Math.random() * (index + 1));
     [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
   }
-  return shuffled.map(task => ({ ...task, result: "" }));
+  return shuffled;
 }
 
 function start() {
-  rounds = stages.map(stage => shuffle(stage.tasks));
+  deck = stages.flatMap(stage =>
+    shuffle(stage.tasks).map(task => ({ ...task, stage: stage.name })));
+  tiles = Array.from({ length: total }, () => ({ task: null, result: "" }));
+  drawn = 0;
   render();
 }
 
 function render() {
-  const counts = rounds.map(round => round.filter(tile => tile.result).length);
-  const current = rounds.findIndex((round, index) => counts[index] < round.length);
-  const handled = counts.reduce((sum, count) => sum + count, 0);
+  const nextStage = deck[drawn]?.stage;
 
   stageList.replaceChildren();
   board.replaceChildren();
-  let position = 0;
 
-  rounds.forEach((round, stageIndex) => {
+  stages.forEach(({ name, tasks }, stageIndex) => {
+    const countDrawn = deck.slice(0, drawn).filter(task => task.stage === name).length;
     const stage = document.createElement("li");
-    const complete = counts[stageIndex] === round.length;
-    const active = current === stageIndex;
-    const name = stages[stageIndex].name;
+    const complete = countDrawn === tasks.length;
+    const active = nextStage === name;
     stage.className = active ? "stage active" : complete ? "stage complete" : "stage";
     if (active) stage.setAttribute("aria-current", "step");
 
@@ -51,32 +52,30 @@ function render() {
     label.textContent = name;
     const count = document.createElement("span");
     count.className = "stage-count";
-    count.textContent = active ? `${counts[stageIndex]} / ${round.length}` :
-      complete ? "已通关" : `未解锁 · ${round.length} 颗`;
+    count.textContent = `${countDrawn} / ${tasks.length}`;
     details.append(label, count);
     stage.append(icon, details);
     stageList.append(stage);
+  });
 
-    round.forEach(tile => {
-      position++;
-      const button = document.createElement("button");
-      const state = tile.result || (active ? "可翻开" : "未解锁");
-      button.type = "button";
-      button.className = tile.result ? "tile handled" : active ? "tile" : "tile locked";
-      button.disabled = Boolean(tile.result) || !active;
-      button.textContent = tile.result === "已完成" ? "✓" :
-        tile.result === "已跳过" ? "↷" : active ? "✧" : "·";
-      button.setAttribute("aria-label", `第 ${position} 颗雷，${name}，${state}`);
-      button.addEventListener("click", () => reveal(tile, name));
-      board.append(button);
-    });
+  tiles.forEach((tile, index) => {
+    const button = document.createElement("button");
+    const state = tile.result || (tile.task ? "已翻开，可重看" : "可翻开");
+    button.type = "button";
+    button.className = tile.task ? "tile revealed" : "tile";
+    button.disabled = Boolean(tile.result);
+    button.textContent = tile.result === "已完成" ? "✓" :
+      tile.result === "已跳过" ? "↷" : tile.task ? "○" : "✧";
+    button.setAttribute("aria-label", `第 ${index + 1} 格，${state}`);
+    button.addEventListener("click", () => reveal(tile, index));
+    board.append(button);
   });
 
   document.querySelector("#stage-title").textContent =
-    current === -1 ? "全部通关 ♡" : `当前阶段 · ${stages[current].name}`;
+    nextStage ? `下一题 · ${nextStage}` : "全部揭晓 ♡";
   document.querySelector("#stage-hint").textContent =
-    current === -1 ? "你们已经翻完了全部任务雷。" : "任选一颗亮起的雷，揭晓任务。";
-  document.querySelector("#counter").textContent = `${handled} / ${total} 已处理`;
+    nextStage ? "点击任意未翻开的格子，抽取下一题。" : "35 道题都已抽出，仍可重看未处理的任务。";
+  document.querySelector("#counter").textContent = `${drawn} / ${total} 已翻开`;
 }
 
 function action(label, value, primary = false) {
@@ -97,15 +96,22 @@ function openDialog(label, title, text, ...buttons) {
   dialog.showModal();
 }
 
-function reveal(tile, stage) {
+function reveal(tile, index) {
+  if (dialog.open || tile.result) return;
+  if (!tile.task) {
+    tile.task = deck[drawn++];
+    render();
+    board.children[index].focus();
+  }
   activeTile = tile;
-  openDialog(stage, tile.role, tile.text,
+  const { stage, role, text } = tile.task;
+  openDialog(stage, role, text,
     action("跳过任务", "skip"), action("完成任务", "done", true));
 }
 
 document.querySelector("#rules").addEventListener("click", () => {
   openDialog("双人游戏", "游戏规则",
-    "轮流点开当前阶段任意一颗亮起的雷。双方都愿意时再进行任务，也可以跳过或关闭弹窗稍后再玩。当前阶段的任务全部完成或跳过后，会自动解锁下一阶段。重新开始会重新打乱各阶段内的任务。",
+    "任意格子都可以先点。按首次翻开的顺序，第 1–17 题是前戏，第 18–34 题是进阶，第 35 题是高潮。关闭弹窗后，可以点同一格重看，也可以点新格继续抽题。双方都愿意时再进行任务，任何任务都可以跳过。",
     action("知道了", "close", true));
 });
 
@@ -116,6 +122,7 @@ document.querySelector("#reset").addEventListener("click", () => {
 
 dialog.addEventListener("close", () => {
   const choice = dialog.returnValue;
+  let nextFocus;
   if (choice === "reset") {
     start();
     nextFocus = board.querySelector("button:not(:disabled)");
@@ -127,7 +134,6 @@ dialog.addEventListener("close", () => {
   }
   activeTile = null;
   nextFocus?.focus();
-  nextFocus = null;
 });
 
 start();
