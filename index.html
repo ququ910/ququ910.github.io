@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15121e">
+  <title>情侣扫雷 · 双人心动游戏</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="tasks.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">♡</span> 情侣扫雷</div>
+    <button class="quiet" id="rules" type="button"><span aria-hidden="true">ⓘ</span> 游戏规则</button>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div class="ornament" aria-hidden="true">✦ <span>♡</span> ✦</div>
+      <h1 id="title">情侣<span>扫雷</span></h1>
+      <p>35 颗任务雷，3 个阶段。轮流点开一颗，看看会遇到什么。</p>
+    </section>
+
+    <section class="panel" aria-label="情侣扫雷棋盘">
+      <ol class="stages" id="stages" aria-label="阶段进度"></ol>
+      <div class="board-head">
+        <div>
+          <h2 id="stage-title"></h2>
+          <p id="stage-hint"></p>
+        </div>
+        <span class="counter" id="counter" role="status"></span>
+      </div>
+      <div class="board" id="board"></div>
+      <div class="board-foot">
+        <div class="legend" aria-label="棋盘图例">
+          <span><i class="ready-key"></i>可翻开</span>
+          <span><i class="done-key"></i>已处理</span>
+          <span><i class="locked-key"></i>未解锁</span>
+        </div>
+        <button class="quiet" id="reset" type="button"><span aria-hidden="true">↻</span> 重新开始</button>
+      </div>
+    </section>
+    <footer><span aria-hidden="true">♡</span> 双方同意才继续，任何任务都可以跳过。</footer>
+  </main>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <form method="dialog">
+      <button class="close" value="close" type="submit" aria-label="关闭" autofocus>×</button>
+      <p class="dialog-label" id="dialog-label"></p>
+      <h2 id="dialog-title"></h2>
+      <p class="dialog-text" id="dialog-text"></p>
+      <div class="actions" id="actions"></div>
+    </form>
+  </dialog>
+</body>
+</html>
