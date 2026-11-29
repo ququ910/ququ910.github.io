@@ -64,7 +64,7 @@ h1 span { color: var(--pink); }
 .stages {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   padding: 0 0 16px;
   margin: 0;
@@ -97,7 +97,7 @@ h1 span { color: var(--pink); }
   border-radius: 100px;
   font-size: 12px;
 }
-.board { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
 .tile {
   min-width: 0;
   height: 47px;
@@ -134,7 +134,7 @@ dialog {
 dialog::backdrop { background: #120e1bd9; }
 dialog h2 { padding-right: 26px; }
 .dialog-label { color: var(--pink); font-size: 13px; margin-bottom: 7px; }
-.dialog-text { color: #e4d2e4; margin: 14px 0 22px; line-height: 1.75; }
+.dialog-text { white-space: pre-line; color: #e4d2e4; margin: 14px 0 22px; line-height: 1.75; }
 .close { position: absolute; top: 12px; right: 12px; background: transparent; border: 0; color: #f3daec; font-size: 24px; width: 36px; height: 36px; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .primary { background: #f7a6c8; border: 1px solid #f7a6c8; color: #32142a; padding: 8px 13px; border-radius: 9px; font-weight: 700; }
@@ -146,10 +146,15 @@ dialog h2 { padding-right: 26px; }
   .panel { padding: 12px; border-radius: 15px; }
   .stage { padding: 7px 5px; gap: 4px; }
   .stage-symbol { font-size: 15px; }
-  .board { gap: 5px; }
+  .board { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
   .tile { height: 43px; }
   .board-head p, footer { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tile { transition: none; }
 }
+
+.consent-prompt { margin-top: 14px; }
+#notices { padding-left: 1.6em; color: #f4e3f0; line-height: 1.65; }
+#notices li + li { margin-top: 6px; }
+.consent-reminder { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 14px 0 20px; }
